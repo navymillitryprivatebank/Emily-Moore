@@ -1,418 +1,148 @@
-import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EverTrust Credit Union | Online Banking</title>
+<style>
+:root{--navy:#103d78;--blue:#1767bd;--pale:#eef4fc;--ink:#20334d;--muted:#718096;--line:#e4ebf4;--green:#16834a;--red:#c9363e}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.hidden{display:none!important}button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:11px 16px;font-weight:700}
+.primary{background:var(--blue);color:#fff}.soft{background:#e8f0fb;color:var(--navy)}
+.login{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#082f68,#176bc3)}
+.login-card{width:min(100%,420px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 20px 60px #001a3d55}
+.login-card h1{font-size:25px;color:var(--navy);margin:18px 0 5px}.login-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.notice{font-size:11px;font-weight:800;letter-spacing:.6px;color:#795000;background:#fff4d8;border:1px solid #ecd18a;padding:7px 10px;border-radius:20px;display:inline-block}
+.field{margin:17px 0}.field label{display:block;font-size:11px;font-weight:800;color:#637895;margin-bottom:7px}
+input{width:100%;padding:13px;border:1px solid #ccd8e7;border-radius:9px;font-size:15px}
+.login-card .primary{width:100%;margin-top:8px}.error{color:#b4232b!important;min-height:16px}
+.header{background:linear-gradient(110deg,#0a3978,#1768bd);color:#fff;padding:19px 4vw}
+.header-inner{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:1.3px;opacity:.8;margin-top:4px}
+.header-right{display:flex;align-items:center;gap:13px}.header .soft{background:#fff;color:var(--navy)}
+main{max-width:1120px;margin:28px auto;padding:0 18px 45px}
+.welcome{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.welcome h1{margin:4px 0 0;color:var(--navy);font-size:27px}.muted{color:var(--muted);font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.nav button{background:#fff;border:1px solid #d4e0ef;color:#31557f}.nav button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:17px}
+.balance{padding:22px;border-radius:15px;color:#fff;background:linear-gradient(135deg,#0b4c9c,#2b7bd0);box-shadow:0 8px 20px #164b8520}
+.balance.savings{background:linear-gradient(135deg,#16477e,#3687c4)}
+.balance .label{font-size:12px;font-weight:700;opacity:.9}.amount{font-size:32px;font-weight:800;margin-top:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px;margin-bottom:17px;box-shadow:0 5px 18px #1b4d8010}
+.panel h2{font-size:19px;color:var(--navy);margin:0 0 14px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid #edf1f6}
+.rowline:last-child{border-bottom:0}.tx-title{font-weight:700}.tx-date{font-size:12px;color:var(--muted);margin-top:5px}
+.credit{font-weight:800;color:var(--green);white-space:nowrap}.debit{font-weight:800;color:var(--red);white-space:nowrap}
+.tag{font-size:10px;font-weight:800;letter-spacing:.4px;padding:4px 7px;border-radius:20px;background:#e8f7ee;color:var(--green);margin-left:7px}
+.tag.red{background:#fff0f0;color:var(--red)}
+.detail{margin:14px 0}.detail label{display:block;color:#718096;font-size:11px;font-weight:800;margin-bottom:6px}.detail div{background:#f6f8fb;border:1px solid #e7edf5;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.notice-box{background:#f3f7fd;border:1px solid #dce8f7;border-radius:10px;padding:12px;color:#526b8a;font-size:12px;line-height:1.5}
+@media(max-width:560px){.panel{padding:16px}.rowline{align-items:flex-start}.amount{font-size:27px}}
+</style>
+</head>
+<body>
+<section id="loginView" class="login">
+  <form id="loginForm" class="login-card">
+    <span class="notice"></span>
+    <h1>EverTrust Credit Union</h1>
+    <p>Secure online banking</p>
+    <div class="field"><label for="username">USERNAME</label><input id="username" autocomplete="username" placeholder="Enter username" required></div>
+    <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+    <p id="loginError" class="error" role="alert"></p>
+    <div class="notice-box">TM</div>
+  </form>
+</section>
 
-export default function BankApp() {
-  const [restrictedMsg, setRestrictedMsg] = useState("");
-
-  const showRestriction = () => {
-    setRestrictedMsg(
-      "Your account is temporarily restricted. Contact customer service to verify your identity."
-    );
-  };
-
-  const transactions = [
-    { type: "Payroll Deposit", amount: 2850.00, date: "2021-03-12" },
-    { type: "Payroll Deposit", amount: 2975.00, date: "2022-06-15" },
-    { type: "Incoming Transfer", amount: 1250.00, date: "2023-09-08" },
-    { type: "Payroll Deposit", amount: 3100.00, date: "2024-04-19" },
-    { type: "Outgoing Transfer", amount: -850.00, date: "2025-02-03" },
-    { type: "Payroll Deposit", amount: 3250.00, date: "2026-01-12" },
-  ];
-
-  return (
-    <div className="min-h-screen bg-gray-100 p-6 flex justify-center">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-lg"
-      >
-        <h1 className="text-3xl font-bold mb-2 text-center">EverTrust Credit Union</h1>
-        <p className="text-xs font-semibold text-center text-amber-700 mb-4"></p>
-        <p className="text-xl text-center mb-6">Welcome Emily</p>
-
-        <Card className="shadow-xl rounded-2xl mb-6">
-          <CardContent className="p-6">
-            <p className="text-lg font-semibold mb-2">Checking Account •0857</p>
-            <p className="text-3xl font-bold mb-4">$500,000.00</p>
-
-            <p className="text-lg font-semibold mb-2">Savings Account •4392</p>
-            <p className="text-2xl font-bold">$100,000.00</p>
-          </CardContent>
-        </Card>
-
-        {restrictedMsg && (
-          <p className="text-red-600 text-center font-semibold mb-4">{restrictedMsg}</p>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 mb-6">
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            Send Money
-          </Button>
-
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            Deposit Money
-          </Button>
-
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            History
-          </Button>
-        </div>
-
-        <h2 className="text-2xl font-bold mb-3 text-center">Credit & Debit History</h2>
-
-        <Card className="shadow-lg rounded-2xl">
-          <CardContent className="p-4 space-y-4">
-            {transactions.map((t, i) => (
-              <div
-                key={i}
-                className="flex justify-between p-3 bg-white rounded-xl shadow"
-              >
-                <div>
-                  <p className="font-semibold">{t.type}</p>
-                  <p className="text-sm text-gray-500">{t.date}</p>
-                </div>
-                <p className={`font-bold ${t.amount < 0 ? "text-red-600" : "text-green-600"}`}>
-                  {t.amount < 0 ? "-" : "+"}${Math.abs(t.amount).toLocaleString()}
-                </p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </motion.div>
-    </div>
-  );
-}
-
-// OPTION A — SIMPLE FRONT PAGE VERSION (NO HISTORY SECTION)
-// -----------------------------------------------------------
-// This version shows a clean bank dashboard ONLY, like a real banking homepage.
-// It includes: Welcome message, checking & savings balances, account ending numbers,
-// and the restriction message for all actions.
-
-export function OptionA() {
-  const [restrictedMsg, setRestrictedMsg] = useState("");
-
-  const showRestriction = () => {
-    setRestrictedMsg(
-      "Your account is temporarily restricted. Contact customer service to verify your identity."
-    );
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-6 flex justify-center">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-lg"
-      >
-        <h1 className="text-3xl font-bold mb-2 text-center">EverTrust Credit Union</h1>
-        <p className="text-xs font-semibold text-center text-amber-700 mb-4"></p>
-        <p className="text-xl text-center mb-6">Welcome Emily</p>
-
-        <Card className="shadow-xl rounded-2xl mb-6">
-          <CardContent className="p-6">
-            <p className="text-lg font-semibold mb-2">Checking Account •0857</p>
-            <p className="text-3xl font-bold mb-4">$500,000.00</p>
-
-            <p className="text-lg font-semibold mb-2">Savings Account •4392</p>
-            <p className="text-2xl font-bold">$100,000.00</p>
-          </CardContent>
-        </Card>
-
-        {restrictedMsg && (
-          <p className="text-red-600 text-center font-semibold mb-4">{restrictedMsg}</p>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 mb-6">
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            Send Money
-          </Button>
-
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            Deposit Money
-          </Button>
-
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            View Account Details
-          </Button>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
-// ----------------------------
-// ADDITIONAL PAGES & COMPONENTS
-// ----------------------------
-
-// NavBar — realistic bank-style navigation
-export function NavBar({ bankName = "EverTrust Credit Union" }) {
-  return (
-    <nav className="bg-white shadow-sm border-b">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="text-lg font-bold">{bankName}</div>
-        </div>
-        <div className="flex items-center gap-4">
-          <a className="text-sm hover:underline" href="#/dashboard">Accounts</a>
-          <a className="text-sm hover:underline" href="#/cards">Cards</a>
-          <a className="text-sm hover:underline" href="#/notifications">Notifications</a>
-          <a className="text-sm hover:underline" href="#/profile">Profile</a>
-        </div>
-      </div>
+<div id="app" class="hidden">
+  <header class="header"><div class="header-inner">
+    <div class="brand">EverTrust Credit Union<small>ONLINE BANKING</small></div>
+    <div class="header-right"><span id="headerName">Emily Moore</span><button class="soft" id="logout">Sign out</button></div>
+  </div></header>
+  <main>
+    <div class="welcome"><div><div class="muted">Good day,</div><h1>Emily Moore</h1></div><div class="muted">Personal banking</div></div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-page="overview">Overview</button>
+      <button data-page="history">Transactions</button>
+      <button data-page="profile">Profile</button>
+      <button data-page="bank">Institution information</button>
     </nav>
-  );
-}
 
-// Login Page
-export function LoginPage() {
-  const navigate = useNavigate();
-  const [user, setUser] = useState({ username: "", password: "" });
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (user.username.trim() && user.password.trim()) {
-      navigate("/home");
-    } else {
-      alert("Enter a valid username and password.");
-    }
-  };
-
-  return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 p-4">
-      <Card className="w-full max-w-md p-6 shadow-xl rounded-2xl bg-white">
-        <h1 className="text-2xl font-bold text-center mb-6">Secure Online Banking</h1>
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block mb-1 font-medium">Username</label>
-            <input
-              type="text"
-              className="w-full p-3 border rounded-xl"
-              placeholder="Enter your username"
-              value={user.username}
-              onChange={(e) => setUser({ ...user, username: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="block mb-1 font-medium">Password</label>
-            <input
-              type="password"
-              className="w-full p-3 border rounded-xl"
-              placeholder="Enter your password"
-              value={user.password}
-              onChange={(e) => setUser({ ...user, password: e.target.value })}
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full p-3 bg-blue-600 text-white rounded-xl text-lg font-semibold"
-          >
-            Log In
-          </button>
-        </form>
-      </Card>
-    </div>
-  );
-}
-) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  const submit = (e) => {
-    e.preventDefault();
-    // Login validation
-    if (username === "Emily1241" && password === "Moore1990") {
-      onLogin({ username: "Emily1241", fullname: "Emily Moore" });
-    } else {
-      setError("Invalid username or password");
-    }
-  };
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white p-6 rounded-2xl shadow">
-        <h2 className="text-2xl font-bold mb-4">Sign in to EverTrust</h2>
-        <form onSubmit={submit}>
-          <input className="w-full p-3 mb-3 border rounded" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} />
-          <input className="w-full p-3 mb-3 border rounded" placeholder="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} />
-          {error && <div className="text-red-600 mb-2">{error}</div>}
-          <Button type="submit" className="w-full">Sign in</Button>
-        </form>
+    <section id="overviewPage">
+      <div class="cards">
+        <div class="balance"><div class="label">CHECKING ACCOUNT · •0857</div><div class="amount">$500,000.00</div><div class="muted" style="color:#e3efff;margin-top:8px">Available balance</div></div>
+        <div class="balance savings"><div class="label">SAVINGS ACCOUNT · •4392</div><div class="amount">$100,000.00</div><div class="muted" style="color:#e3efff;margin-top:8px">Available balance</div></div>
       </div>
-    </div>
-  );
+      <section class="panel"><div class="panel-head"><div><div class="muted">Total account balance</div><div style="font-size:29px;font-weight:800;color:var(--navy);margin-top:5px">$600,000.00</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-message="Transfers are disabled in this training interface.">Transfer</button><button class="soft" data-message="Deposits are disabled in this training interface.">Deposit</button></div></div></section>
+      <section class="panel"><div class="panel-head"><h2>Recent transactions</h2><button class="soft" data-goto="history">View all</button></div><div id="recentList"></div></section>
+    </section>
+
+    <section id="historyPage" class="panel hidden">
+      <h2>Transaction history</h2><p class="muted">Account activity · 2021–2026</p><div id="allList"></div>
+    </section>
+
+    <section id="profilePage" class="panel hidden">
+      <h2>Personal profile</h2>
+      <div class="detail"><label>FULL NAME</label><div>Emily Moore</div></div>
+      <div class="detail"><label>EMAIL ADDRESS</label><div>emilyoore@gmx.com</div></div>
+      <div class="detail"><label>PHONE NUMBER</label><div>+1 (913) 200-3453</div></div>
+      <div class="detail"><label>MAILING ADDRESS</label><div>1 Daniel Burnham Ct APT 1608, San Francisco, CA 94109</div></div>
+      <div class="detail"><label>USERNAME</label><div>Emily1241</div></div>
+    </section>
+
+    <section id="bankPage" class="panel hidden">
+      <h2>Institution information</h2>
+      <div class="notice-box">EverTrust Credit Union is a fictional institution created for this training project. No real routing number, bank address, or customer-service contact is represented.</div>
+      <div class="detail"><label>INSTITUTION</label><div>EverTrust Credit Union</div></div>
+      <div class="detail"><label>ACCOUNT TYPE</label><div>Checking and savings · Training interface</div></div>
+      <div class="detail"><label>ACCOUNT IDENTIFIERS</label><div>Masked demonstration values only</div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* Static front-end demonstration only. Credentials are visible in page source
+   and this is not suitable for real authentication or password collection. */
+const DEMO_USERNAME = "Emily1241";
+const DEMO_PASSWORD = "Moore1990";
+const transactions = [
+ {date:"2021-03-12",name:"Payroll deposit",kind:"credit",amount:2850},
+ {date:"2022-06-15",name:"Payroll deposit",kind:"credit",amount:2975},
+ {date:"2023-09-08",name:"Incoming transfer",kind:"credit",amount:1250},
+ {date:"2024-04-19",name:"Payroll deposit",kind:"credit",amount:3100},
+ {date:"2025-02-03",name:"Outgoing transfer",kind:"debit",amount:850},
+ {date:"2026-01-12",name:"Payroll deposit",kind:"credit",amount:3250}
+];
+const fmt = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
+function txHTML(t){
+ const out=t.kind==="debit";
+ return `<div class="rowline"><div><div class="tx-title">${t.name}<span class="tag ${out?"red":""}">${out?"DEBIT":"DEPOSIT"}</span></div><div class="tx-date">${t.date}</div></div><div class="${out?"debit":"credit"}">${out?"−":"+"}${fmt(t.amount)}</div></div>`;
 }
-
-// Account Profile Page — fictional  profile and user-supplied contact details
-export function AccountProfile({ user }) {
-  return (
-    <div className="max-w-4xl mx-auto p-6 space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold mb-1">Account Profile</h2>
-        <p className="text-xs font-semibold text-amber-700"></p>
-      </div>
-      <div className="bg-white p-6 rounded-xl shadow">
-        <h3 className="text-lg font-semibold mb-3">Personal Information</h3>
-        <p className="mb-2"><strong>Name:</strong> {user.fullname}</p>
-        <p className="mb-2"><strong>Username:</strong> {user.username}</p>
-        <p className="mb-2"><strong>Email:</strong> emilyoore@gmx.com</p>
-        <p className="mb-2"><strong>Phone:</strong> +1 (913) 200-3453</p>
-        <p className="mb-2"><strong>Address:</strong> 1 Daniel Burnham Ct APT 1608, San Francisco, CA 94109</p>
-      </div>
-      <div className="bg-white p-6 rounded-xl shadow">
-        <h3 className="text-lg font-semibold mb-2">Account Information</h3>
-        <p className="text-sm text-gray-600"></p>
-      </div>
-    </div>
-  );
+document.getElementById("recentList").innerHTML=transactions.slice().reverse().slice(0,4).map(txHTML).join("");
+document.getElementById("allList").innerHTML=transactions.slice().reverse().map(txHTML).join("");
+document.getElementById("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const u=document.getElementById("username").value;
+ const p=document.getElementById("password").value;
+ if(u===DEMO_USERNAME && p===DEMO_PASSWORD){
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("loginError").textContent="";
+ }else document.getElementById("loginError").textContent="The username or password is incorrect. Please try again.";
+});
+document.getElementById("logout").addEventListener("click",()=>{
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginView").classList.remove("hidden");
+ document.getElementById("loginForm").reset();
+});
+function showPage(name){
+ ["overview","history","profile","bank"].forEach(p=>document.getElementById(p+"Page").classList.toggle("hidden",p!==name));
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
 }
-
-// Card Page — debit & credit overview
-export function CardPage() {
-  const cards = [
-    { type: 'Debit', balance: 500000.00, label: 'Payroll Card' },
-    { type: 'Credit', balance: -25000.00, label: 'Corporate Credit' }
-  ];
-
-  return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h2 className="text-2xl font-bold mb-4">Cards</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {cards.map((c, i) => (
-          <div key={i} className="bg-white p-4 rounded shadow">
-            <p className="text-sm text-gray-500">{c.type} Card</p>
-            <p className="text-xl font-bold">{c.label}</p>
-            <p className="mt-2">Balance: ${c.balance.toLocaleString()}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Notifications Page
-export function NotificationsPage() {
-  const notes = [
-    { id: 1, title: 'Verify your account', body: 'Action required: verify identity to unlock transfers', date: '2025-01-01' },
-    { id: 2, title: 'New device sign-in', body: 'We noticed a sign-in from a new device', date: '2024-06-15' }
-  ];
-  return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h2 className="text-2xl font-bold mb-4">Notifications</h2>
-      <div className="space-y-3">
-        {notes.map(n => (
-          <div key={n.id} className="p-4 bg-white rounded shadow">
-            <p className="font-semibold">{n.title} <span className="text-sm text-gray-400">{n.date}</span></p>
-            <p className="text-sm text-gray-600">{n.body}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Simple Router + App skeleton (client-side only demo)
-export default function DemoApp() {
-  const [route, setRoute] = useState(window.location.hash.replace('#', '') || '/login');
-  const [user, setUser] = useState(null);
-
-  window.addEventListener('hashchange', () => setRoute(window.location.hash.replace('#', '')));
-
-  const onLogin = (u) => {
-    setUser(u);
-    window.location.hash = '/dashboard';
-  }
-
-  if (route === '/login') return <LoginPage onLogin={onLogin} />;
-
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <NavBar />
-      {route === '/dashboard' && (
-        <div className="p-6">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-2xl font-bold mb-1">Welcome Emily</h1>
-            <p className="text-xs font-semibold text-amber-700 mb-3"></p>
-            <div className="bg-white p-6 rounded shadow mb-4">
-              <p className="text-sm text-gray-500">Checking •0857</p>
-              <p className="text-3xl font-bold">$500,000.00</p>
-              <p className="mt-4 text-sm text-gray-500">Savings •4392 — $100,000.00</p>
-              <div className="mt-4 flex gap-3">
-                <Button onClick={() => alert('Your account is temporarily restricted. Contact customer service.')}>Send Money</Button>
-                <Button onClick={() => alert('Your account is temporarily restricted. Contact customer service.')}>Deposit Money</Button>
-                <Button onClick={() => window.location.hash = '/transactions'}>History</Button>
-              </div>
-            </div>
-            <CardPage />
-          </div>
-        </div>
-      )}
-
-      {route === '/profile' && <AccountProfile user={user || { fullname: 'Emily Moore', username: 'Emily1241' }} />}
-      {route === '/cards' && <CardPage />}
-      {route === '/notifications' && <NotificationsPage />}
-      {route === '/transactions' && (
-        <div className="max-w-4xl mx-auto p-6">
-          <h2 className="text-2xl font-bold mb-2">Account Transactions</h2>
-          <p className="text-xs font-semibold text-amber-700 mb-4">FICTIONAL SAMPLE HISTORY — 2021–2026</p>
-          <div className="space-y-3">
-            {[
-              ["Payroll Deposit", "2021-03-12", 2850.00],
-              ["Payroll Deposit", "2022-06-15", 2975.00],
-              ["Incoming Transfer", "2023-09-08", 1250.00],
-              ["Payroll Deposit", "2024-04-19", 3100.00],
-              ["Outgoing Transfer", "2025-02-03", -850.00],
-              ["Payroll Deposit", "2026-01-12", 3250.00],
-            ].map(([type, date, amount], index) => (
-              <div key={index} className="p-4 bg-white rounded shadow">
-                <p className="font-semibold">{type} <span className="text-sm text-gray-400">{date}</span></p>
-                <p>{amount < 0 ? "-" : "+"}${Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-lg"
-      >
-        <h1 className="text-3xl font-bold mb-2 text-center">EverTrust Credit Union</h1>
-        <p className="text-xs font-semibold text-center text-amber-700 mb-4"></p>
-        <p className="text-xl text-center mb-6">Welcome Emily</p>
-
-        <Card className="shadow-xl rounded-2xl mb-6">
-          <CardContent className="p-6">
-            <p className="text-lg font-semibold mb-2">Checking Account •0857</p>
-            <p className="text-3xl font-bold mb-4">$500,000.00</p>
-
-            <p className="text-lg font-semibold mb-2">Savings Account •4392</p>
-            <p className="text-2xl font-bold">$100,000.00</p>
-          </CardContent>
-        </Card>
-
-        {restrictedMsg && (
-          <p className="text-red-600 text-center font-semibold mb-4">{restrictedMsg}</p>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 mb-6">
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            Send Money
-          </Button>
-
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            Deposit Money
-          </Button>
-
-          <Button className="rounded-2xl p-4 text-lg" onClick={showRestriction}>
-            View Account Details
-          </Button>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.goto)));
+document.querySelectorAll("[data-message]").forEach(b=>b.addEventListener("click",()=>alert(b.dataset.message)));
+</script>
+</body>
+</html>
